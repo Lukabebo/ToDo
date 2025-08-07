@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>To_Do</title>
+</head>
+<body>
+  <h1>To-Do</h1>
+
+  <input id="taskInput" placeholder="Task description">
+  <select id="priorityInput">
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+  </select>
+  <button onclick="addTask()">Add Task</button>
+
+  <ul id="taskList"></ul>
+
+  <script>
+    let tasks = [];
+
+    // Load saved tasks
+    if (localStorage.getItem("tasks")) {
+      tasks = JSON.parse(localStorage.getItem("tasks"));
+      showTasks();
+    }
+
+    function addTask() {
+      let desc = document.getElementById("taskInput").value;
+      let priority = document.getElementById("priorityInput").value;
+
+      if (desc === "") {
+        alert("Please type something.");
+        return;
+      }
+
+      let task = {
+        id: Date.now(),
+        text: desc,
+        priority: priority
+      };
+
+      tasks.push(task);
+      saveTasks();
+      showTasks();
+
+      document.getElementById("taskInput").value = "";
+    }
+
+    function showTasks() {
+      let list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      for (let i = 0; i < tasks.length; i++) {
+        let item = document.createElement("li");
+        item.textContent = tasks[i].text + " (" + tasks[i].priority + ")";
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.onclick = function () {
+          let newText = prompt("Edit task:", tasks[i].text);
+          if (newText !== null && newText.trim() !== "") {
+            tasks[i].text = newText;
+            saveTasks();
+            showTasks();
+          }
+        };
+
+        let delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.onclick = function () {
+          tasks.splice(i, 1);
+          saveTasks();
+          showTasks();
+        };
+
+        item.appendChild(editBtn);
+        item.appendChild(delBtn);
+        list.appendChild(item);
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+  </script>
+</body>
+</html>
